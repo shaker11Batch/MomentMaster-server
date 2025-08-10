@@ -76,6 +76,7 @@ async function run() {
         const eventManagementCollection = client.db('eventManagement').collection('events')
         const eventManagementFuturesCollection = client.db('eventManagement').collection('futures')
         const eventManagementJoinedCollection = client.db('eventManagement').collection('joinedEvents')
+        const eventManagementAnnouncementCollection = client.db('eventManagement').collection('announcement')
 
 
 
@@ -95,31 +96,18 @@ async function run() {
 
 
         app.get('/upComingEvents', async (req, res) => {
-            const currentDate = new Date();
-            currentDate.setHours(0, 0, 0, 0)
-
-            console.log(currentDate)
-            const result = await eventManagementCollection.find({
-                $expr: {
-                    $gte: [
-                        {
-                            $dateFromString: {
-                                dateString: "$eventDate",
-                                format: "%d/%m/%Y"
-                            }
-                        },
-                        currentDate
-                    ]
-                }
-            }).toArray()
+            const result = await eventManagementCollection.find().toArray()
             res.send(result)
         })
+
+
 
 
         app.get('/futures', async (req, res) => {
             const result = await eventManagementFuturesCollection.find().toArray()
             res.send(result)
         })
+
 
 
 
@@ -158,6 +146,17 @@ async function run() {
         app.post('/events', async (req, res) => {
             const events = req.body
             const result = await eventManagementCollection.insertOne(events)
+            res.send(result)
+        })
+
+        app.post('/announcement', async (req, res) => {
+            const events = req.body
+            const result = await eventManagementAnnouncementCollection.insertOne(events)
+            res.send(result)
+        })
+        app.get('/announcement', async (req, res) => {
+            // const events = req.body
+            const result = await eventManagementAnnouncementCollection.find().toArray()
             res.send(result)
         })
 
